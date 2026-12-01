@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Complete(){return <main className="shell authwrap"><section className="authcard"><div className="eyebrow">Payment received for verification</div><h1>Almost there.</h1><p className="muted">Paystack has returned you to the platform. Your course access is activated only after our server verifies the transaction.</p><p className="notice">Refresh your dashboard in a few moments if your enrollment has not appeared yet.</p><Link className="btn" href="/dashboard">Go to dashboard</Link></section></main>}

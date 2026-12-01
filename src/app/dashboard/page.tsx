@@ -1,0 +1,19 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {supabaseServer} from "@/lib/supabase-server";
+import {supabaseAdmin} from "@/lib/supabase-admin";
+export default async function Dashboard(){
+ const sb=await supabaseServer();const {data:{user}}=await sb.auth.getUser();if(!user)redirect("/login");
+ const admin=supabaseAdmin();
+ const [{data:profile},{data:enrollments},{data:course},{data:referrals},{data:commissions}] = await Promise.all([
+  admin.from("profiles").select("display_name,referral_code").eq("id",user.id).maybeSingle(),
+  admin.from("enrollments").select("id,status,amount_minor,currency,course_id").eq("user_id",user.id),
+  admin.from("courses").select("id,title,description,price_minor,currency").eq("published",true).limit(1).maybeSingle(),
+  admin.from("referrals").select("id").eq("referrer_id",user.id),
+  admin.from("commission_ledger").select("commission_amount_minor,status").eq("referrer_id",user.id).eq("currency","NGN")
+ ]);
+ const paid=(enrollments||[]).some((e:any)=>e.status==="paid");
+ const {data:lessons}=paid?await admin.from("lessons").select("id,title,description,sort_order").eq("course_id",course?.id||"").eq("published",true).order("sort_order"):{data:[] as any[]};
+ const ref=profile?.referral_code?`${process.env.NEXT_PUBLIC_SITE_URL}/signup?ref=${profile.referral_code}`:"";
+ return <><header className="shell nav"><Link className="brand" href="/">AI <span>CONTENT</span> MASTERY</Link><div className="navlinks"><span>{user.email}</span><form action="/api/auth/signout" method="post"><button className="btn ghost">Sign out</button></form></div></header><div className="dashboard"><aside className="sidebar"><Link href="/dashboard">Overview</Link><a href="#course">My course</a><a href="#referral">Refer & earn</a></aside><main className="content"><div className="eyebrow">Student workspace</div><h1>Welcome{profile?.display_name?`, ${profile.display_name}`:" back"}.</h1><p className="muted">Your learning and creator growth, in one place.</p><div className="stats"><div className="stat"><small>Enrollment</small><strong className={paid?"success":""}>{paid?"Active":"Not enrolled"}</strong></div><div className="stat"><small>Course price</small><strong>₦{(Number(course?.price_minor||750000)/100).toLocaleString("en-NG")}</strong></div><div className="stat"><small>Referral sign-ups</small><strong>{referrals?.length||0}</strong></div></div><section className="panel" id="course"><h2>My learning path</h2>{paid?<>{(lessons||[]).map((l:any)=><div className="rowitem" key={l.id}><span>{l.sort_order+1}. {l.title}</span><span className="success">Available</span></div>)}</>:<><p className="muted">Enroll to unlock the lessons and your student workspace.</p><form action="/api/checkout" method="post"><input type="hidden" name="courseId" value={course?.id||""}/><button className="btn" disabled={!course}>Pay ₦{(Number(course?.price_minor||750000)/100).toLocaleString("en-NG")} with Paystack</button></form></>}</section><section className="panel" id="referral"><h2>Refer & earn</h2><p className="muted">Share your referral link. Eligible commissions are recorded after verified successful payments and require admin approval before payout.</p><div className="rowitem"><input readOnly value={ref} aria-label="Referral link"/></div><div className="rowitem"><span>Pending commission</span><b>₦{((commissions||[]).filter((c:any)=>c.status==="pending").reduce((n:number,c:any)=>n+Number(c.commission_amount_minor),0)/100).toLocaleString("en-NG")}</b></div><div className="rowitem"><span>Approved balance</span><b className="gold">₦{((commissions||[]).filter((c:any)=>c.status==="approved").reduce((n:number,c:any)=>n+Number(c.commission_amount_minor),0)/100).toLocaleString("en-NG")}</b></div><p className="notice">Commission amounts are provisional until any refund/chargeback hold period and admin approval rules are applied.</p></section></main></div></>
+}
