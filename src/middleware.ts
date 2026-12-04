@@ -5,21 +5,28 @@ import { createServerClient } from "@supabase/ssr";
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!url || !key) {
-    console.error("Missing Supabase environment variables");
+  if (!supabaseUrl || !supabaseKey) {
     return response;
   }
 
   try {
-    const supabase = createServerClient(url, key, {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
         },
-       setAll(cookies: { name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] }[]) {
+        setAll(
+          cookies: {
+            name: string;
+            value: string;
+            options?: Parameters<typeof response.cookies.set>[2];
+          }[]
+        ) {
+          cookies.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
           });
 
           response = NextResponse.next({ request });
@@ -33,7 +40,7 @@ export async function middleware(request: NextRequest) {
 
     await supabase.auth.getUser();
   } catch (error) {
-    console.error("Middleware authentication error:", error);
+    console.error("Middleware error:", error);
   }
 
   return response;
