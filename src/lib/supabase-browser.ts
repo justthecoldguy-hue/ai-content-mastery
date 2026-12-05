@@ -19,7 +19,7 @@ export function supabaseBrowser() {
   }
 
   return createBrowserClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
+    https://dqccqikkitsjjhxywnqt.supabase.co,
+    sb_publishable_CuRrx4ep7u2uErjF5RCOcA_DEpOzmjM
   );
 }
