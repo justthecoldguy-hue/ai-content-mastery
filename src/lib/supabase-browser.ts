@@ -7,13 +7,13 @@ const SUPABASE_URL =
 // Paste your Supabase PUBLISHABLE key below.
 // It starts with sb_publishable_
 // Never use your service-role or secret key here.
-const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CuRrx4ep7u2uErjF5RCOcA_DEpOzmjM";
 
 export function supabaseBrowser() {
   if (
     !SUPABASE_URL ||
     !SUPABASE_PUBLISHABLE_KEY ||
-    SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_PUBLISHABLE_KEY_HERE"
+    SUPABASE_PUBLISHABLE_KEY === "sb_publishable_CuRrx4ep7u2uErjF5RCOcA_DEpOzmjM"
   ) {
     throw new Error("Supabase browser configuration is missing.");
   }
